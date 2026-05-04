@@ -18,7 +18,7 @@ int main (){
 	printf("Programa para guardar notas em uma Lista Simplesmente Encadeada\n");
 
 	inicio.proxNota = NULL; // lista vazia
-		no = &inicio; // inicio da lista
+	no = &inicio; // inicio da lista
 	
 	do {
 		// aloca o espaço da lista
@@ -26,7 +26,6 @@ int main (){
 			(struct ListaNota *) malloc(sizeof(struct ListaNota)); 
 
 		no = no->proxNota; // define no como o espaço atual sendo modificado
-				
 		printf("\nMatrícula: ");
 		fgets(no->matricula, 11, stdin); // recebe matricula
 		no->matricula[strcspn(no->matricula, "\n")] = '\0'; // coloca fim de string no lugar do \n
@@ -50,7 +49,6 @@ int main (){
 		printf("\n* %s - %.1f", no->matricula, no->nota);
 		no = no->proxNota;
 	}
-
 	printf("\n");
 
 }
