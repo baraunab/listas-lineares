@@ -19,11 +19,17 @@ struct Aluno {
 struct Aluno inicio, *pAux, *pAnt;
 
 void cabecalho();
+
 void menu();
 void inserir();
 void exibir();
 void remover();
+
 void listarAlunos();
+int contarLinhas(char *arquivo);
+
+void salvarAluno(struct Aluno *aluno);
+struct Aluno lerAlunos();
 
 void cabecalho() {
 	printf("\nPrograma Gerenciador de Matrículas com Lista Simplesmente Encadeada\n");
@@ -36,6 +42,7 @@ void menu(){
 	printf("\n\t2 - Diário");
 	printf("\n\t3 - Inserir");
 	printf("\n\t4 - Remover");
+	printf("\n\t5 - Relatório");
 	printf("\n\t0 - Sair");
 
 	printf("\n\nEscolha: ");
@@ -64,7 +71,7 @@ void diario(){
 
 void exibir(){
 	system("clear");
-
+	
 	pAux = inicio.pProx;
 	
 	printf("\n\t\t===== Diário =====\n");
@@ -73,12 +80,14 @@ void exibir(){
 	printf("- Turma: %s", turma);
 	printf("\n\n\t\t==================\n");
 
+	// enquanto pAux nao for nulo
 	while(pAux) {
 		printf("\n* Nome: %s ", pAux->nome);
 		printf("- Matrícula: %d", pAux->matricula);
 		printf("\n-> Nota 1: %.1f | Nota 2: %.1f | Média: %.1f\n", 
 				pAux->notas[0], pAux->notas[1], pAux->notas[2]);
-	
+		
+		// passa para o proximo item na lista
 		pAux = pAux->pProx;
 	}
 	
@@ -94,7 +103,7 @@ void inserir(){
 	while(pAux->pProx)
 		pAux = pAux->pProx;
 
-	do{
+	do {
 		char temp[11];
 		system("clear");
 		printf("\n\t\t===== Cadastro de Aluno =====\n");
@@ -121,13 +130,15 @@ void inserir(){
 		pAux->notas[2] = (pAux->notas[0] + pAux->notas[1]) / 2;
 
 		pAux->pProx = NULL;
+		salvarAluno(pAux);
 
 		printf("\nContinuar cadastrando? Sim [S] Não [N] \n> ");
 		scanf("%c", &resp);
 		getchar();
 
 	} while(resp == 'S' || resp == 's');
-
+	
+	free(pAux);
 }	
 
 void remover() {
@@ -140,19 +151,25 @@ void remover() {
 	getchar();
 
 	pAux = &inicio;
-
+	
 	while(pAux->matricula != matTemp && pAux->pProx != NULL) {
-		pAnt=pAux;
+		// anterior recebe auxiliar
+		pAnt = pAux;
+		// auxiliar recebe proxima
 		pAux = pAux->pProx;
-	}
 
+	}
+	
 	if(pAux->matricula == matTemp) {
 		printf("\n\nRemover %s? Sim [S] Não[N] \n> ", pAux->nome);
 		scanf("%s", &resp);
 		
 		if(resp == 'S' || resp == 's'){
+			// prox de ant -> aux
 			pAnt->pProx = pAux->pProx;
+			// prox de aux -> null
 			pAux->pProx = NULL;
+			// pAnt -> NULL
 			pAnt = NULL;
 
 			free(pAux);
@@ -183,7 +200,84 @@ void listarAlunos () {
 
 }
 
+void salvarAluno(struct Aluno *aluno){
+	FILE *f = fopen("alunos.txt", "a");
+	
+	fprintf(f, "%s|%d|%.1f|%.1f|%.1f\n", 
+			aluno->nome, aluno->matricula, aluno->notas[0], aluno->notas[1], aluno->notas[2]);
+	
+	fclose(f);
+}
+
+void relatorioAluno (){
+	int matricula = 0;
+	
+	printf("===== Relatorio =====\n");
+	printf("Matrícula: ");
+	scanf("%d", &matricula);
+
+	FILE *f = fopen("relatorio-individual.txt", "w");
+
+	if (f == NULL) {
+		printf("relatorioAluno: erro na abertura de arquivo");
+		return;
+	}
+
+	pAux = &inicio;
+	
+	while(pAux->matricula != matricula && pAux->pProx != NULL) {
+		// anterior recebe auxiliar
+		pAnt = pAux;
+		// auxiliar recebe proxima
+		pAux = pAux->pProx;
+
+	}
+	
+	if(pAux->matricula == matricula) {
+				
+		fprintf(f, "===== Relatório Individual =====\n");
+		fprintf(f, "Aluno: %s", pAux->nome);
+	
+	} else {
+		printf("\nMatrícula inexistente!");
+		getchar();
+
+		pAnt = NULL;
+		pAux = NULL;
+
+	}
+
+	fclose(f);
+
+}
+
+
+
+int contarLinhas(char *arquivo) {
+	FILE *f = fopen(arquivo, "r");
+	
+	if(f == NULL){
+		printf("contarLinhas - erro na abertura de arquivo");
+		return 0;
+	}
+	
+	char c;
+	int linhas;
+
+	while(!feof(f)) {
+		c = fgetc(f);
+		if (c == '\n') linhas++;
+	}
+
+	fclose(f);
+
+	return linhas;
+}
+
+
 void main(){
+	setlocale(LC_ALL, "Portuguese");
+
 	inicio.pProx = NULL;
 	cabecalho();
 
@@ -191,7 +285,7 @@ void main(){
 		do{
 			menu();
 
-			if(opcao < 0 || opcao > 4){
+			if(opcao < 0 || opcao > 5){
 				opcao = -1;
 				printf("\nOpcao inválida!!\n");
 			}
@@ -212,6 +306,9 @@ void main(){
 				break;
 			case 4:
 				remover();
+				break;
+			case 5: 
+				relatorioAluno();
 				break;
 			default:
 				printf("\nOpcao inválida");
